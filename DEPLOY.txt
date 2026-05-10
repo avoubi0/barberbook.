@@ -1,0 +1,151 @@
+# 🚀 BarberBook — Guia Completo de Deploy
+# Play Store + Google + Railway/Render
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 1 — Preparar o projeto no GitHub
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Crie uma conta em github.com (gratuito)
+2. Crie um repositório novo: "barberbook"
+3. Suba todos os arquivos desta pasta:
+
+   git init
+   git add .
+   git commit -m "BarberBook PWA inicial"
+   git remote add origin https://github.com/SEU_USUARIO/barberbook.git
+   git push -u origin main
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 2 — Deploy no Railway (gratuito, com HTTPS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Acesse: railway.app
+2. "Start a New Project" → "Deploy from GitHub"
+3. Selecione o repositório "barberbook"
+4. Railway detecta o Procfile automaticamente
+5. Clique em "Deploy Now"
+6. Após ~2 min, vá em Settings → Domains → "Generate Domain"
+7. Sua URL será: https://barberbook-xxxx.railway.app  ✅ HTTPS automático!
+
+⚠️  ANTES DE CONTINUAR: Anote sua URL do Railway, você vai precisar dela.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 3 — Testar o PWA no celular
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Abra a URL no Chrome do seu Android
+2. Chrome vai mostrar o banner "Adicionar à tela inicial"
+   (ou Menu ⋮ → Adicionar à tela inicial)
+3. O app vai aparecer na home como ícone nativo ✅
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 4 — Gerar o APK com PWABuilder
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Acesse: pwabuilder.com
+2. Cole sua URL do Railway e clique em "Start"
+3. PWABuilder valida o manifest e service worker
+4. Clique em "Package for Stores" → selecione "Google Play"
+5. Preencha:
+   - Package ID: com.barberbook.app  (ou seu domínio invertido)
+   - App version: 1
+   - App version name: 1.0.0
+6. Clique em "Generate"
+7. Baixe o pacote ZIP — ele contém:
+   📦 barberbook.aab       ← sobe na Play Store
+   📄 assetlinks.json      ← SHA256 já preenchido ← IMPORTANTE!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 5 — Atualizar assetlinks.json no servidor
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Abra o assetlinks.json que o PWABuilder gerou
+2. Copie o valor do "sha256_cert_fingerprints"
+3. Cole em: static/.well-known/assetlinks.json
+   (substitua "COLE_AQUI_O_SHA256_GERADO_PELO_PWABUILDER")
+4. Faça git push para atualizar no Railway:
+
+   git add static/.well-known/assetlinks.json
+   git commit -m "Adiciona SHA256 do TWA"
+   git push
+
+5. Verifique: https://SUA_URL/.well-known/assetlinks.json
+   Deve retornar o JSON com o SHA256 ✅
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 6 — Publicar na Play Store
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Acesse: play.google.com/console
+2. Pague a taxa única de $25 USD para conta de dev
+3. "Criar aplicativo" → preencha nome, idioma, categoria
+4. Vá em "Versões" → "Produção" → "Criar nova versão"
+5. Faça upload do arquivo .aab gerado pelo PWABuilder
+6. Preencha:
+   ✏️  Descrição curta (80 caracteres)
+   ✏️  Descrição longa (4000 caracteres)
+   🖼️  Screenshots (mínimo 2, tire print do app)
+   🖼️  Ícone de recurso (1024x1024px — gerado abaixo)
+   📋  Política de privacidade (URL obrigatória)
+
+7. Clique em "Revisar versão" → "Iniciar lançamento"
+8. Revisão do Google: 3 a 7 dias úteis
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 7 — Política de Privacidade (obrigatória)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Crie uma página simples em:
+  https://SUA_URL/privacidade
+
+Conteúdo mínimo aceitável:
+  "Este aplicativo coleta apenas nome e telefone para
+   fins de agendamento. Os dados não são compartilhados
+   com terceiros. Para excluir seus dados, entre em
+   contato pelo WhatsApp."
+
+Adicione a rota no app.py:
+  @app.route('/privacidade')
+  def privacidade():
+      return '<h1>Política de Privacidade</h1><p>...</p>'
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ETAPA 8 — Aparecer no Google (SEO)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Acesse: search.google.com/search-console
+2. "Adicionar propriedade" → cole sua URL
+3. Verifique (opção HTML tag — adicione no <head> do index.html)
+4. "Solicitar indexação" → cole sua URL → Enter
+5. Google indexa em 1 a 14 dias
+
+Dica de SEO no index.html (já inclua):
+  <title>Barbearia X – Agende Online | Bairro, Cidade</title>
+  <meta name="description" content="Agende seu corte na Barbearia X ...">
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ CHECKLIST FINAL ✅
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ □ Código no GitHub
+ □ Deploy no Railway com HTTPS
+ □ Número do WhatsApp configurado no index.html
+ □ PWA testado no celular (ícone na home)
+ □ PWABuilder gerou o .aab
+ □ assetlinks.json atualizado com SHA256 real
+ □ Conta Play Console criada ($25)
+ □ .aab subido na Play Store
+ □ Screenshots e ícones enviados
+ □ Política de privacidade publicada
+ □ Google Search Console configurado
+
+Tempo total estimado: 4 a 6 horas
+Custo total: $25 (conta de desenvolvedor Google, única vez)
